@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Hub - Final Version</title>
+    <style>
+        :root { --primary: #4a90e2; --success: #27ae60; --error: #e74c3c; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 600px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .progress-bg { height: 10px; background: #eee; border-radius: 5px; margin-bottom: 15px; overflow: hidden; }
+        #progress-bar { height: 100%; background: var(--primary); width: 0%; transition: 0.5s; }
+        button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        .result-box { padding: 15px; border-radius: 8px; margin-top: 10px; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center; color: #333;">English Learning Hub</h1>
+
+    <!-- 1. Lộ trình Từ vựng -->
+    <div class="card">
+        <h3>1. Chọn Lộ Trình Học</h3>
+        <select id="levelSelect" onchange="showVocab()" style="width: 100%; padding: 10px; border-radius: 5px;">
+            <option value="none">-- Chọn cấp độ --</option>
+            <option value="primary">Tiểu học</option>
+            <option value="highschool">Trung học</option>
+            <option value="university">Đại học</option>
+        </select>
+        <p id="vocabContent" style="margin-top:10px; color: #555;"></p>
+    </div>
+
+    <!-- 2. Bài kiểm tra -->
+    <div class="card" id="quiz-area">
+        <h3>2. Bài kiểm tra năng lực</h3>
+        <div class="progress-bg"><div id="progress-bar"></div></div>
+        <p id="question" style="font-weight: bold;"></p>
+        <button id="btnA" onclick="checkQuiz('a')"></button>
+        <button id="btnB" onclick="checkQuiz('b')"></button>
+        <div id="quizResult" class="result-box"></div>
+    </div>
+
+    <!-- 3. AI Đọc mẫu & Chấm điểm -->
+    <div class="card">
+        <h3>3. AI Luyện phát âm</h3>
+        <p>Câu mẫu: <b>"Hello, how are you?"</b></p>
+        <button onclick="speakText()" style="background: var(--success);">🔊 1. Nghe mẫu (AI đọc)</button>
+        <button id="recordBtn" style="background: #e67e22;">🎤 2. Nhấn để nói</button>
+        <p id="aiResult" class="result-box"></p>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu từ vựng
+    const vocabData = { primary: "Apple, Cat, House", highschool: "Technology, Environment", university: "Methodology, Perspective" };
+    
+    // Dữ liệu quiz
+    const quizData = [
+        { q: "She ____ to school every day.", a: "go", b: "goes", correct: "b" },
+        { q: "They ____ playing soccer now.", a: "are", b: "is", correct: "a" }
+    ];
+    let currentQ = 0, score = 0;
+
+    // Logic từ vựng
+    function showVocab() {
+        document.getElementById("vocabContent").innerText = vocabData[document.getElementById("levelSelect").value] || "";
+    }
+
+    // Logic Quiz
+    function loadQuiz() {
+        if(currentQ < quizData.length) {
+            document.getElementById("question").innerText = quizData[currentQ].q;
+            document.getElementById("btnA").innerText = "A. " + quizData[currentQ].a;
+            document.getElementById("btnB").innerText = "B. " + quizData[currentQ].b;
+            document.getElementById("progress-bar").style.width = (currentQ / quizData.length) * 100 + "%";
+        } else {
+            document.getElementById("quiz-area").innerHTML = `<h3>Hoàn thành! Điểm: ${score}/${quizData.length}</h3><button onclick="location.reload()">Làm lại</button>`;
+        }
+    }
+
+    function checkQuiz(ans) {
+        if (ans === quizData[currentQ].correct) score++;
+        currentQ++;
+        loadQuiz();
+    }
+
+    // AI Đọc mẫu
+    function speakText() {
+        const synth = window.speechSynthesis;
+        synth.speak(new SpeechSynthesisUtterance("Hello, how are you?"));
+    }
+
+    // AI Chấm điểm phát âm
+    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.lang = 'en-US';
+    document.getElementById('recordBtn').onclick = () => rec.start();
+    rec.onresult = (e) => {
+        const res = document.getElementById('aiResult');
+        res.style.display = 'block';
+        if(e.results[0][0].transcript.toLowerCase().includes("hello how are you")) {
+            res.innerText = "Tuyệt vời! Chính xác."; res.style.background = "#d4edda";
+        } else {
+            res.innerText = "Chưa đúng, thử lại nhé!"; res.style.background = "#f8d7da";
+        }
+    };
+
+    window.onload = loadQuiz;
+</script>
+</body>
+</html>
